@@ -24,6 +24,7 @@
   .pdev.split::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: rgba(17, 32, 62, .4); }
   .pdev.on, .pdev.a-on::before { background-color: var(--yellow); background-image: var(--icon-on-dark); }
   .pdev.off, .pdev.a-off::before { background-color: var(--off); background-image: var(--icon-off); }
+  header .sub a { color: inherit; }
   @media (max-width: 480px) {
     #now:not([hidden]):has(> .pdev) { column-gap: 8px; }
     .pdev { width: 28px; height: 32px; background-size: 14px 14px; }
@@ -38,7 +39,7 @@
     { key: 'flat', label: 'Метеостанція', staleMin: 130 },
     { key: 'home', label: 'Розетка' },
   ];
-  const HOME_GROUP = '3.2';
+  const HOME_GROUP = '16.1';
   const DEVICES_URL = 'https://svitlo.akluchnik-dp.workers.dev/devices';
   const POLL_MS = 2 * 60 * 1000;
   const timeFmt = new Intl.DateTimeFormat('uk-UA', { timeZone: 'Europe/Kyiv', hour: '2-digit', minute: '2-digit' });
@@ -109,6 +110,19 @@
   }
   new MutationObserver(paint).observe(box, { childList: true });
 
+  const sub = document.querySelector('header .sub');
+  const name = 'ДТЕК Дніпровські електромережі';
+  if (sub && sub.firstChild && sub.firstChild.nodeType === 3 && sub.firstChild.textContent.includes(name)) {
+    const a = document.createElement('a');
+    a.href = 'https://www.dtek-dnem.com.ua/ua/shutdowns';
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.title = 'Сайт ДТЕК: стан за адресою';
+    a.textContent = `${name} ↗`;
+    sub.firstChild.textContent = sub.firstChild.textContent.replace(name, '');
+    sub.prepend(a);
+  }
+
   document.getElementById('refresh').addEventListener('click', loadDevices);
   document.getElementById('groups').addEventListener('click', () => setTimeout(loadIfStale));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) loadIfStale(); });
@@ -121,7 +135,7 @@
 (async () => {
   const url = new URL(location.href);
   if (!url.searchParams.get('group') && !new URLSearchParams(url.hash.slice(1)).get('group')) {
-    url.searchParams.set('group', '3.2');
+    url.searchParams.set('group', '16.1');
     history.replaceState(null, '', url);
   }
   try {
